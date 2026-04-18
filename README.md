@@ -1,0 +1,82 @@
+# Casio Watch Tracker — Personal Field Guide
+
+## What This Is
+A personal web app for browsing and tracking Casio watches. NOT a store, NOT a portfolio tracker. It's a **discovery tool** — "what watch should I get next or ask for as a gift?" — plus a purchase journal for logging when you buy one.
+
+## Current State (April 2026)
+The app is a single-file React JSX artifact. It works but needs to move to a proper project structure for Claude Code.
+
+### What's Built
+- **Explore tab**: Curated catalog of ~17 classic Casios with descriptions explaining why each is worth owning
+- **Per-watch status**: Mark any watch as Want / Up Next / Own / Gift Idea (with counters)
+- **Filter tabs**: Icons / Value / G-Shock / Style / Special
+- **Price sorting**: Default, Low→High, High→Low
+- **Click-to-detail modal**: Full specs, description, colorway, tags, status controls
+- **Purchase Journal tab**: Collapsible form to log acquisitions (model, date, where, price, reason). Entries display as a timeline.
+- **Special tab**: For watches that caught your eye but don't fit other categories
+
+### Specific Watches Added
+- **LF-20W-8A** (Twin Graph) — marked as "Up Next", in Style collection
+- **MTP-B145DC-3AV** (Green Retro) — in Special collection
+
+## Design Decisions Made
+
+### Style Direction
+We went through several iterations:
+1. ~~Data dashboard with charts/ROI~~ → Too portfolio-tracker-y
+2. ~~Editorial magazine lookbook~~ → Good but images didn't load
+3. ~~Green terminal / CRT / LCD display~~ → Cool concept but **hurt readability**
+4. **Current: Clean warm dark theme** → Readable, functional, still has character
+
+### Current Design System
+- **Fonts**: Instrument Serif (headlines), Nunito Sans (body), IBM Plex Mono (model numbers/specs)
+- **Colors**: Dark bg (#121214), warm amber accent (#d4a03c), soft white text
+- **Cards**: Dark (#1a1a1e), rounded corners (10px), subtle borders
+- **Status colors**: Want=amber, Up Next=blue, Own=green, Gift Idea=pink
+
+### Key Design Principles
+- **Images first** — watch photos are the main visual, not schematics or data
+- **Model numbers lead** — like Casio's own site, model number is primary ID
+- **Readable over stylish** — we tried terminal aesthetic and it looked cool but was hard to use
+- **Not a store** — no "Buy Now" buttons, no cart, no ads. Personal reference tool.
+- **Plain language** — descriptions say why you'd want each watch in casual terms
+
+### Image Situation
+- External URLs (Unsplash) don't load in Claude's artifact viewer
+- Current code uses `<img>` tags with a graceful fallback: if image fails, shows color swatches + model number on a gradient
+- Each watch has a `colors` array (3 hex values: case, dial, accent) used for fallbacks
+- **TODO**: When running as a real app, images will work fine. Could also host locally or use Casio's CDN.
+
+## Data Model
+```js
+{
+  id: "f91w",                    // unique key
+  model: "F-91W-1",             // Casio model number
+  nickname: "The Original",      // casual name
+  series: "Vintage",            // product line
+  price: 15,                    // USD retail
+  collection: "icons",          // filter group: icons|value|gshock|style|special
+  tags: ["digital", "everyday"],
+  colorway: "Black resin, grey-green LCD",  // human-readable
+  colors: ["#1a1a1a", "#2d3a2e", "#4a4a4a"], // [case, dial, accent]
+  why: "Description of why it's worth owning...",
+  specs: "Resin · 33.2mm · 21g · WR30 · LED",
+  status: "want",               // want|next|own|gift
+  img: "https://...",           // product image URL
+}
+```
+
+## Tech Stack
+- **React** (single-file JSX, no build step currently)
+- **No external UI library** — all custom components
+- **Fonts from Google Fonts** via CSS import
+- **No backend** — all data is in-memory (resets on reload)
+
+## What's Next (TODO)
+- [ ] Move to proper React project structure (Vite or Next.js)
+- [ ] Persist data (localStorage at minimum, maybe SQLite later)
+- [ ] Get real product images working (host locally or find reliable CDN)
+- [ ] Add ability to add/edit/remove watches from the catalog
+- [ ] Mobile responsive polish
+- [ ] Search functionality across the catalog
+- [ ] Maybe: import watch data from a JSON file
