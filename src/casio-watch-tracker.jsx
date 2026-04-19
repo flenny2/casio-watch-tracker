@@ -392,7 +392,7 @@ function WatchCard({ watch, onClick, delay = 0 }) {
    DETAIL MODAL
    ───────────────────────────────────────────── */
 
-function WatchDetail({ watch, onClose, onStatusChange }) {
+function WatchDetail({ watch, onClose, onStatusChange, onEdit, onDelete }) {
   if (!watch) return null;
   const st = STATUSES[watch.status];
   return (
@@ -442,6 +442,18 @@ function WatchDetail({ watch, onClose, onStatusChange }) {
                 {label}
               </button>
             ))}
+          </div>
+
+          <div className="label" style={{ marginTop: 24, marginBottom: 10 }}>Manage</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button className="sbtn" onClick={() => onEdit(watch)}>Edit</button>
+            <button
+              className="sbtn"
+              onClick={() => onDelete(watch.id)}
+              style={{ color: "#e57676", borderColor: "rgba(229,118,118,.3)" }}
+            >
+              Delete
+            </button>
           </div>
         </div>
       </div>
@@ -511,35 +523,235 @@ function Journal({ entries, onAdd }) {
 }
 
 /* ─────────────────────────────────────────────
+   WATCH FORM (Add / Edit)
+   ───────────────────────────────────────────── */
+
+function slugify(s) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 32);
+}
+
+function generateId(model, existingIds) {
+  const base = slugify(model) || "watch";
+  if (!existingIds.has(base)) return base;
+  for (let i = 2; i < 1000; i++) {
+    const candidate = `${base}${i}`;
+    if (!existingIds.has(candidate)) return candidate;
+  }
+  return `${base}-${Date.now()}`;
+}
+
+function WatchForm({ initial, existingIds, onSave, onCancel }) {
+  const isEdit = !!initial;
+  const [model, setModel] = useState(initial?.model ?? "");
+  const [nickname, setNickname] = useState(initial?.nickname ?? "");
+  const [series, setSeries] = useState(initial?.series ?? "Custom");
+  const [price, setPrice] = useState(initial?.price?.toString() ?? "");
+  const [collection, setCollection] = useState(initial?.collection ?? "icons");
+  const [tagsStr, setTagsStr] = useState((initial?.tags ?? []).join(", "));
+  const [colorway, setColorway] = useState(initial?.colorway ?? "");
+  const [color0, setColor0] = useState(initial?.colors?.[0] ?? "#888888");
+  const [color1, setColor1] = useState(initial?.colors?.[1] ?? "#666666");
+  const [color2, setColor2] = useState(initial?.colors?.[2] ?? "#444444");
+  const [why, setWhy] = useState(initial?.why ?? "");
+  const [specs, setSpecs] = useState(initial?.specs ?? "");
+  const [status, setStatus] = useState(initial?.status ?? "want");
+  const [img, setImg] = useState(initial?.img ?? "");
+
+  const canSave = model.trim().length > 0 && price !== "";
+
+  const submit = () => {
+    if (!canSave) return;
+    const id = isEdit ? initial.id : generateId(model, existingIds);
+    const priceNum = Number(price);
+    const tags = tagsStr.split(",").map((t) => t.trim()).filter(Boolean);
+    onSave({
+      id,
+      model: model.trim(),
+      nickname: nickname.trim(),
+      series: series.trim() || "Custom",
+      price: Number.isFinite(priceNum) ? priceNum : 0,
+      collection,
+      tags,
+      colorway: colorway.trim(),
+      colors: [color0, color1, color2],
+      why: why.trim(),
+      specs: specs.trim(),
+      status,
+      img: img.trim(),
+    });
+  };
+
+  return (
+    <div
+      onClick={onCancel}
+      style={{ position: "fixed", inset: 0, zIndex: 1100, background: "rgba(0,0,0,.8)", backdropFilter: "blur(12px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="fade"
+        style={{ background: "#161618", border: "1px solid var(--border)", borderRadius: 14, maxWidth: 620, width: "100%", maxHeight: "92vh", overflow: "auto" }}
+      >
+        <div style={{ padding: "24px 24px 28px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
+            <span style={{ fontFamily: "var(--serif)", fontSize: 28, fontStyle: "italic", color: "var(--t1)" }}>
+              {isEdit ? "Edit watch" : "Add watch"}
+            </span>
+            <button onClick={onCancel} style={{ background: "none", border: "none", color: "var(--t3)", cursor: "pointer", fontSize: 22, padding: 4 }}>✕</button>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
+            <div>
+              <label className="label">Model <span style={{ color: "var(--accent)" }}>*</span></label>
+              <input className="field" value={model} onChange={(e) => setModel(e.target.value)} placeholder="e.g. F-91W-1" />
+            </div>
+            <div>
+              <label className="label">Nickname</label>
+              <input className="field" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="e.g. The Original" />
+            </div>
+            <div>
+              <label className="label">Series</label>
+              <input className="field" value={series} onChange={(e) => setSeries(e.target.value)} placeholder="Vintage, G-Shock..." />
+            </div>
+            <div>
+              <label className="label">Price (USD) <span style={{ color: "var(--accent)" }}>*</span></label>
+              <input className="field" type="number" min="0" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="15" />
+            </div>
+            <div>
+              <label className="label">Collection</label>
+              <select className="field" value={collection} onChange={(e) => setCollection(e.target.value)}>
+                {Object.entries(COLLECTIONS).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label">Status</label>
+              <select className="field" value={status} onChange={(e) => setStatus(e.target.value)}>
+                {Object.entries(STATUSES).map(([k, { label }]) => <option key={k} value={k}>{label}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 14 }}>
+            <label className="label">Tags (comma-separated)</label>
+            <input className="field" value={tagsStr} onChange={(e) => setTagsStr(e.target.value)} placeholder="digital, everyday, retro" />
+          </div>
+
+          <div style={{ marginBottom: 14 }}>
+            <label className="label">Colorway</label>
+            <input className="field" value={colorway} onChange={(e) => setColorway(e.target.value)} placeholder="Black resin, grey-green LCD" />
+          </div>
+
+          <div style={{ marginBottom: 14 }}>
+            <label className="label">Colors (case / dial / accent)</label>
+            <div style={{ display: "flex", gap: 10 }}>
+              {[[color0, setColor0], [color1, setColor1], [color2, setColor2]].map(([c, set], i) => (
+                <input key={i} type="color" value={c} onChange={(e) => set(e.target.value)} style={{ width: 56, height: 44, background: "none", border: "1px solid var(--border)", borderRadius: 8, cursor: "pointer", padding: 4 }} />
+              ))}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 14 }}>
+            <label className="label">Why is it worth owning?</label>
+            <textarea className="field" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Plain-language description..." />
+          </div>
+
+          <div style={{ marginBottom: 14 }}>
+            <label className="label">Specs</label>
+            <input className="field" value={specs} onChange={(e) => setSpecs(e.target.value)} placeholder="Resin · 33.2mm · 21g · WR30 · LED" />
+          </div>
+
+          <div style={{ marginBottom: 22 }}>
+            <label className="label">Image URL (optional — blank falls back to swatch)</label>
+            <input className="field" value={img} onChange={(e) => setImg(e.target.value)} placeholder="/watches/f91w.png or https://..." />
+          </div>
+
+          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
+            <button className="sbtn" onClick={onCancel}>Cancel</button>
+            <button
+              className="btn-primary"
+              disabled={!canSave}
+              onClick={submit}
+              style={!canSave ? { opacity: 0.4, cursor: "not-allowed" } : {}}
+            >
+              {isEdit ? "Save changes" : "Add watch"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    APP
    ───────────────────────────────────────────── */
 
 export default function App() {
   const [tab, setTab] = useState("explore");
-  const [watches, setWatches] = useState(() => {
-    const saved = loadState();
-    const overrides = saved?.statusMap || {};
-    return CATALOG.map((w) => ({ ...w, status: overrides[w.id] ?? w.status }));
-  });
   const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [sort, setSort] = useState("default");
-  const [purchases, setPurchases] = useState(() => loadState()?.purchases ?? []);
 
-  // Persist status overrides + purchases on any change.
+  const saved = useMemo(() => loadState() || {}, []);
+  const [statusMap, setStatusMap] = useState(saved.statusMap || {});
+  const [editedWatches, setEditedWatches] = useState(saved.editedWatches || {});
+  const [customWatches, setCustomWatches] = useState(saved.customWatches || []);
+  const [deletedIds, setDeletedIds] = useState(saved.deletedIds || []);
+  const [purchases, setPurchases] = useState(saved.purchases || []);
+
   useEffect(() => {
-    const statusMap = {};
-    watches.forEach((w) => {
-      const orig = CATALOG.find((c) => c.id === w.id);
-      if (orig && orig.status !== w.status) statusMap[w.id] = w.status;
-    });
-    saveState({ statusMap, purchases });
-  }, [watches, purchases]);
+    saveState({ statusMap, editedWatches, customWatches, deletedIds, purchases });
+  }, [statusMap, editedWatches, customWatches, deletedIds, purchases]);
+
+  const watches = useMemo(() => (
+    CATALOG
+      .filter((w) => !deletedIds.includes(w.id))
+      .map((w) => editedWatches[w.id] ?? w)
+      .concat(customWatches)
+      .map((w) => ({ ...w, status: statusMap[w.id] ?? w.status }))
+  ), [editedWatches, customWatches, deletedIds, statusMap]);
+
+  const existingIds = useMemo(() => new Set(watches.map((w) => w.id)), [watches]);
 
   const changeStatus = (id, status) => {
-    setWatches((p) => p.map((w) => (w.id === id ? { ...w, status } : w)));
-    if (selected?.id === id) setSelected((p) => ({ ...p, status }));
+    setStatusMap((m) => ({ ...m, [id]: status }));
+    if (selected?.id === id) setSelected((s) => (s ? { ...s, status } : s));
+  };
+
+  const saveWatch = (watch) => {
+    const isBuiltIn = CATALOG.some((w) => w.id === watch.id);
+    if (isBuiltIn) {
+      setEditedWatches((ew) => ({ ...ew, [watch.id]: watch }));
+    } else {
+      setCustomWatches((cw) => {
+        const idx = cw.findIndex((w) => w.id === watch.id);
+        if (idx >= 0) {
+          const next = [...cw];
+          next[idx] = watch;
+          return next;
+        }
+        return [...cw, watch];
+      });
+    }
+    setAdding(false);
+    setEditing(null);
+  };
+
+  const deleteWatch = (id) => {
+    if (!window.confirm("Delete this watch? You'll need to clear site data to restore a built-in.")) return;
+    const isBuiltIn = CATALOG.some((w) => w.id === id);
+    if (isBuiltIn) setDeletedIds((d) => [...d, id]);
+    else setCustomWatches((cw) => cw.filter((w) => w.id !== id));
+    setStatusMap((m) => { const n = { ...m }; delete n[id]; return n; });
+    setEditedWatches((ew) => { const n = { ...ew }; delete n[id]; return n; });
+    setSelected(null);
+  };
+
+  const startEdit = (watch) => {
+    setSelected(null);
+    setEditing(watch);
   };
 
   const visible = useMemo(() => {
@@ -635,11 +847,20 @@ export default function App() {
                   <button key={k} className={`chip ${filter === k ? "on" : ""}`} onClick={() => setFilter(k)}>{label}</button>
                 ))}
               </div>
-              <select className="field" value={sort} onChange={(e) => setSort(e.target.value)} style={{ width: "auto", padding: "8px 14px", fontSize: 14, borderRadius: 8 }}>
-                <option value="default">Default</option>
-                <option value="price-low">Price: Low → High</option>
-                <option value="price-high">Price: High → Low</option>
-              </select>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <select className="field" value={sort} onChange={(e) => setSort(e.target.value)} style={{ width: "auto", padding: "8px 14px", fontSize: 14, borderRadius: 8 }}>
+                  <option value="default">Default</option>
+                  <option value="price-low">Price: Low → High</option>
+                  <option value="price-high">Price: High → Low</option>
+                </select>
+                <button
+                  className="chip"
+                  onClick={() => setAdding(true)}
+                  style={{ color: "var(--accent)", borderColor: "rgba(212,160,60,.45)", background: "rgba(212,160,60,.08)" }}
+                >
+                  + Add watch
+                </button>
+              </div>
             </div>
 
             {filter !== "all" && COLLECTIONS[filter] && (
@@ -681,7 +902,30 @@ export default function App() {
         )}
       </main>
 
-      {selected && <WatchDetail watch={selected} onClose={() => setSelected(null)} onStatusChange={changeStatus} />}
+      {selected && (
+        <WatchDetail
+          watch={selected}
+          onClose={() => setSelected(null)}
+          onStatusChange={changeStatus}
+          onEdit={startEdit}
+          onDelete={deleteWatch}
+        />
+      )}
+      {adding && (
+        <WatchForm
+          existingIds={existingIds}
+          onSave={saveWatch}
+          onCancel={() => setAdding(false)}
+        />
+      )}
+      {editing && (
+        <WatchForm
+          initial={editing}
+          existingIds={existingIds}
+          onSave={saveWatch}
+          onCancel={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }
