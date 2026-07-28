@@ -79,5 +79,10 @@ We went through several iterations:
 - [ ] Get real product images working reliably (host locally or find a reliable CDN)
 - [ ] Mobile responsive polish
 - [ ] Search functionality across the catalog
-- [ ] Maybe: import watch data from a JSON file
-- [ ] Maybe: export/backup the collection state to a file (localStorage is the only copy today)
+- [ ] Maybe: import watch data from a JSON file *(note: restoring a backup already imports custom
+      watches — this item is now specifically about importing a **catalog** from elsewhere)*
+- [x] ~~Maybe: export/backup the collection state to a file (localStorage is the only copy today)~~
+      **Done 2026-07-27** — "Back up to a file" / "Restore from a file" in the footer. Rules live in
+      `src/backup.js` with tests in `test/backup.test.js`; `tools/qa-restore-drive.mjs` proves the
+      whole wipe-and-recover loop in a real browser. localStorage is still the live copy — the file
+      is the insurance against clearing it.

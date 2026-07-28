@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Uniform validation entrypoint (workspace convention, 2026-07-12).
-# No test suite yet — the real check is that the Vite app still builds.
+# Two checks: the backup/restore rules hold (node --test, zero dependencies),
+# and the Vite app still builds.
 # npx (not npm run) so agent sessions with npm denied can still run this.
 set -e
 cd "$(dirname "$0")/.."
+node --test test/*.test.js
 npx vite build
 echo "VALIDATE PASS"

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { buildBackup, backupFilename, parseBackup, describe as describeState } from "./backup.js";
 
 /* ─────────────────────────────────────────────
    PERSISTENCE
@@ -754,6 +755,42 @@ export default function App() {
     setEditing(watch);
   };
 
+  /* Backup / restore. localStorage is the only copy of all of this, so these
+     two are the difference between "cleared my browser" and "lost my collection".
+     Logic lives in src/backup.js so it can be tested without a browser. */
+
+  const downloadBackup = () => {
+    const backup = buildBackup({ statusMap, editedWatches, customWatches, deletedIds, purchases });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = backupFilename(backup.exportedAt);
+    a.click();
+    URL.revokeObjectURL(url); // the Blob stays in memory until this runs
+  };
+
+  const restoreBackup = async (file) => {
+    const { state, error } = parseBackup(await file.text());
+    if (error) { window.alert(error); return; } // refuse loudly; never half-restore
+
+    // Restore REPLACES everything, so name both sides before committing to it.
+    const ok = window.confirm(
+      `Restore from ${file.name}?\n\n` +
+      `This replaces what is in this browser right now.\n\n` +
+      `Now:  ${describeState({ statusMap, editedWatches, customWatches, deletedIds, purchases })}\n` +
+      `File: ${describeState(state)}\n\n` +
+      `This cannot be undone. Back up first if you are unsure.`
+    );
+    if (!ok) return;
+
+    setStatusMap(state.statusMap);
+    setEditedWatches(state.editedWatches);
+    setCustomWatches(state.customWatches);
+    setDeletedIds(state.deletedIds);
+    setPurchases(state.purchases);
+    setSelected(null); // the open watch may no longer exist after a restore
+  };
+
   const visible = useMemo(() => {
     let list = filter === "all" ? [...watches] : watches.filter((w) => w.collection === filter);
     if (statusFilter !== "all") list = list.filter((w) => w.status === statusFilter);
@@ -901,6 +938,37 @@ export default function App() {
           </>
         )}
       </main>
+
+      {/* Backup bar. Deliberately at the bottom and quiet — it is insurance,
+          not a feature you use daily — but present on every screen. */}
+      <footer style={{ borderTop: "1px solid var(--border)", padding: "24px clamp(16px,4vw,36px) 40px" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
+          <p style={{ fontFamily: "var(--sans)", fontSize: 14, color: "var(--t3)", maxWidth: 460, lineHeight: 1.55, margin: 0 }}>
+            Everything you mark, add, or log is saved <strong style={{ color: "var(--t2)", fontWeight: 600 }}>in this browser only</strong>.
+            Save a copy so clearing your browser — or moving to a new phone or laptop — doesn&rsquo;t lose it.
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button className="chip" onClick={downloadBackup} title="Download a .json copy of your collection">
+              Back up to a file
+            </button>
+            {/* A styled <label> wrapping a hidden file input is the standard way
+                to make "choose a file" look like the app's other buttons. */}
+            <label className="chip" style={{ display: "inline-block" }}>
+              Restore from a file
+              <input
+                type="file"
+                accept="application/json,.json"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) restoreBackup(file);
+                  e.target.value = ""; // so picking the same file twice still fires
+                }}
+              />
+            </label>
+          </div>
+        </div>
+      </footer>
 
       {selected && (
         <WatchDetail
