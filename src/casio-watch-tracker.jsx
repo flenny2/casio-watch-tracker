@@ -213,7 +213,6 @@ const STATUSES = {
    ───────────────────────────────────────────── */
 
 const css = `
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Nunito+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#121214; --card:#1a1a1e; --card-h:#222228;
@@ -250,6 +249,26 @@ body{background:var(--bg);color:var(--t1)}
 }
 .sbtn:hover{border-color:var(--border-h);color:var(--t2)}
 .sbtn.on{border-color:currentColor;background:rgba(255,255,255,.05)}
+
+/* Thumb targets on small screens.
+   Measured at a 390px viewport before this rule: the filter chips and the small
+   buttons came out 38px tall, the status buttons 37px, and the modal's close
+   button 36x36 — all under the 44px that both Apple and Google publish as the
+   minimum comfortable target. Nothing was broken; they were just fiddly.
+   Scoped to narrow screens on purpose, so the desktop density stays exactly as
+   it was. Uses min-height + inline-flex rather than more padding, so the labels
+   stay centred and the type size does not change. */
+@media (max-width: 700px){
+  .chip, .sbtn, .tab{
+    min-height:44px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  select.field{ min-height:44px; }
+  /* The close buttons carry inline styles (they are one-offs), so they get a
+     class purely so this media query can reach them. */
+  .close-dot{ width:44px !important; height:44px !important; }
+  .close-x{ min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+}
 
 .tab{
   font-family:var(--sans);font-size:16px;font-weight:500;
@@ -401,7 +420,7 @@ function WatchDetail({ watch, onClose, onStatusChange, onEdit, onDelete }) {
       <div onClick={(e) => e.stopPropagation()} className="fade" style={{ background: "#161618", border: "1px solid var(--border)", borderRadius: 14, maxWidth: 520, width: "100%", maxHeight: "92vh", overflow: "auto" }}>
         <div style={{ position: "relative" }}>
           <WatchImage src={watch.img} model={watch.model} colors={watch.colors} style={{ borderRadius: "14px 14px 0 0" }} />
-          <button onClick={onClose} style={{ position: "absolute", top: 14, right: 14, background: "rgba(0,0,0,.55)", backdropFilter: "blur(6px)", border: "none", color: "#fff", width: 36, height: 36, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+          <button onClick={onClose} className="close-dot" style={{ position: "absolute", top: 14, right: 14, background: "rgba(0,0,0,.55)", backdropFilter: "blur(6px)", border: "none", color: "#fff", width: 36, height: 36, borderRadius: "50%", cursor: "pointer", fontSize: 18, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
         </div>
 
         <div style={{ padding: "24px 24px 30px" }}>
@@ -487,7 +506,7 @@ function Journal({ entries, onAdd }) {
         <div className="fade" style={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "var(--radius)", padding: 28, marginBottom: 40 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
             <span style={{ fontFamily: "var(--sans)", fontSize: 18, fontWeight: 600, color: "var(--t1)" }}>New Purchase</span>
-            <button onClick={() => setShowForm(false)} style={{ background: "none", border: "none", color: "var(--t3)", cursor: "pointer", fontSize: 20, padding: 4 }}>✕</button>
+            <button onClick={() => setShowForm(false)} className="close-x" style={{ background: "none", border: "none", color: "var(--t3)", cursor: "pointer", fontSize: 20, padding: 4 }}>✕</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
             {[{ k: "model", l: "Model", ph: "e.g. F-91W-1" }, { k: "date", l: "Date", ph: "", t: "date" }, { k: "store", l: "Where", ph: "Amazon, shop, gift..." }, { k: "price", l: "Price", ph: "$24.99" }].map(({ k, l, ph, t }) => (
@@ -597,7 +616,7 @@ function WatchForm({ initial, existingIds, onSave, onCancel }) {
             <span style={{ fontFamily: "var(--serif)", fontSize: 28, fontStyle: "italic", color: "var(--t1)" }}>
               {isEdit ? "Edit watch" : "Add watch"}
             </span>
-            <button onClick={onCancel} style={{ background: "none", border: "none", color: "var(--t3)", cursor: "pointer", fontSize: 22, padding: 4 }}>✕</button>
+            <button onClick={onCancel} className="close-x" style={{ background: "none", border: "none", color: "var(--t3)", cursor: "pointer", fontSize: 22, padding: 4 }}>✕</button>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
@@ -808,6 +827,9 @@ export default function App() {
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh", color: "var(--t1)" }}>
       <style>{css}</style>
+      {/* The single font request. There used to be two — this <link> and an
+          identical @import at the top of the stylesheet above — so every load
+          fetched the same Google Fonts CSS twice. */}
       <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Nunito+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
       <header style={{ borderBottom: "1px solid var(--border)", padding: "0 clamp(16px,4vw,36px)" }}>
