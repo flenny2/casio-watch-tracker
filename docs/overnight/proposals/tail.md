@@ -61,7 +61,7 @@ claimed, because a lane that does no work should not hold a repo.
 meant option (b) all along, I've cost you one round-trip. I judged that cheaper than building
 machinery you'd then have to review and possibly unpick.
 
-**KEEP / DISCARD:** *(this one is an ASK — answer (a), (b) or (c))*
+**KEEP / DISCARD:** *(this one is an ASK — answer (a), (b) or (c))* → **RULED: A — the markdown ledger IS the paper track** (Dylan 2026-07-29, his words: «A. Agree markdown ledger is the paper track»; matches the lane's recommendation). Nothing gets built — no scoring tool, no live feed, no permission widening in business-ideas-research. Stamped 2026-07-29 by the review run per rule 13.
 
 **RECEIPTS:** no commits, no branch, no ownership claim in `business-ideas-research` · SB-553
 parked docs untouched · nothing fetched, nothing pushed
