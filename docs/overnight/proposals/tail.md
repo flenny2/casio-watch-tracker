@@ -1,3 +1,5 @@
+CLOSED 2026-07-29 (TL-3, TL-4, TL-5) — TL-3 ruled A, TL-4/5 KEEP by the blanket (rule 13).
+
 # TAIL lane — proposals (TL-n), continued in casio-watch-tracker-claude
 
 One continuous TL series across four repos, in order: wildfire-hardening-packet →
@@ -110,7 +112,7 @@ it. Also honest: the buttons sit in a new footer, which is a (small) visual chan
 whose look you already liked.
 
 **KEEP / DISCARD:**
-
+ → **KEEP** — Dylan 2026-07-29, «keep everything as boarded» (his keyboard in the review-run terminal; banked `7fab63f`). Stamped by the review run per rule 13.
 **RECEIPTS:** `./tools/validate` 10 tests + build PASS vs baseline build-only PASS ·
 `tools/qa-restore-drive.mjs` PASS (wipe-and-recover verified byte-identical) · no new
 dependencies · branch-only, never pushed
@@ -161,7 +163,7 @@ number is easy to dial back. And a small honesty note: I verified all of this in
 browser at phone dimensions, not on your actual phone, so text rendering may differ slightly.
 
 **KEEP / DISCARD:**
-
+ → **KEEP** — Dylan 2026-07-29, «keep everything as boarded» (his keyboard in the review-run terminal; banked `7fab63f`). Stamped by the review run per rule 13.
 **RECEIPTS:** `./tools/validate` 10 tests + build PASS vs baseline 10 + PASS · phone targets
 10→0 and 17→0, desktop unchanged at 17 (measured both) · no new dependencies · branch-only,
 never pushed
