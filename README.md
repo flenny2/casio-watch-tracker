@@ -77,7 +77,20 @@ We went through several iterations:
 
 ## What's Next (TODO)
 - [ ] Get real product images working reliably (host locally or find a reliable CDN)
-- [ ] Mobile responsive polish
-- [ ] Search functionality across the catalog
-- [ ] Maybe: import watch data from a JSON file
-- [ ] Maybe: export/backup the collection state to a file (localStorage is the only copy today)
+- [x] ~~Mobile responsive polish~~ **Done 2026-07-27 — and most of it turned out to be already
+      fine.** Measured at 390px and 360px before changing anything: no horizontal overflow, cards
+      collapse to one column correctly, and both modals scroll properly (`maxHeight: 92vh;
+      overflow: auto`). The one real finding was **tap targets**: chips and small buttons were
+      38px, status buttons 37px, modal close 36px — all under the 44px Apple and Google publish
+      as the minimum. Now 44px on screens ≤700px only, so desktop density is byte-for-byte
+      unchanged. Re-measured after: 0 undersized targets on phone, still 17 on desktop (intended).
+- [ ] Search functionality across the catalog — *deferred on purpose: the catalog is 18 watches,
+      and there are already collection chips, status filters, and sort. Revisit if the catalog
+      grows past ~40, where scrolling stops being faster than typing.*
+- [ ] Maybe: import watch data from a JSON file *(note: restoring a backup already imports custom
+      watches — this item is now specifically about importing a **catalog** from elsewhere)*
+- [x] ~~Maybe: export/backup the collection state to a file (localStorage is the only copy today)~~
+      **Done 2026-07-27** — "Back up to a file" / "Restore from a file" in the footer. Rules live in
+      `src/backup.js` with tests in `test/backup.test.js`; `tools/qa-restore-drive.mjs` proves the
+      whole wipe-and-recover loop in a real browser. localStorage is still the live copy — the file
+      is the insurance against clearing it.
