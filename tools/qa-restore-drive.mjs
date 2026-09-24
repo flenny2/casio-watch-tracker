@@ -136,10 +136,10 @@ async function shootFooter(cdp) {
   })()`);
   await sleep(300);
   const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip });
-  const out = path.join(REPO, 'docs/overnight/shots');
+  const out = path.join(REPO, 'tools/qa-shots');
   await mkdir(out, { recursive: true });
   await writeFile(path.join(out, 'tail-4-backup-bar.png'), Buffer.from(data, 'base64'));
-  console.log(`     shot docs/overnight/shots/tail-4-backup-bar.png  ${Math.round(clip.width)}x${Math.round(clip.height)}`);
+  console.log(`     shot tools/qa-shots/tail-4-backup-bar.png  ${Math.round(clip.width)}x${Math.round(clip.height)}`);
 }
 
 /**
