@@ -31,7 +31,8 @@ Personal Casio watch tracker app. Discovery-focused ("what should I get next?") 
 - App lives in one JSX file: `src/casio-watch-tracker.jsx`.
 - Fonts: Instrument Serif, Nunito Sans, IBM Plex Mono
 - Accent color: #d4a03c (warm amber)
-- No test suite. Validation = the app still builds (`tools/validate`).
+- Tests: `test/backup.test.js` (10 tests, `node --test`); `tools/validate` runs them,
+  then the build.
 
 ## Data Model & Persistence
 Each watch has: id, model, nickname, series, price, collection (icons|value|gshock|style|special), tags, colorway, colors (3 hex), why, specs, status (want|next|own|gift), img URL.
